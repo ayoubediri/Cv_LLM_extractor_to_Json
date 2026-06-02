@@ -22,6 +22,10 @@ import {
   FileText,
   Copy,
   Check,
+  Award,
+  Newspaper,
+  Heart,
+  Info,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -45,11 +49,10 @@ export function ResultsView({ data }: ResultsViewProps) {
       <div className="flex gap-1 rounded-lg bg-muted/50 p-1">
         <button
           onClick={() => setActiveTab("visual")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "visual"
+          className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-all ${activeTab === "visual"
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
-          }`}
+            }`}
         >
           <span className="flex items-center justify-center gap-2">
             <User className="h-4 w-4" />
@@ -58,11 +61,10 @@ export function ResultsView({ data }: ResultsViewProps) {
         </button>
         <button
           onClick={() => setActiveTab("json")}
-          className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-all ${
-            activeTab === "json"
+          className={`flex-1 rounded-md px-4 py-2 text-sm font-medium transition-all ${activeTab === "json"
               ? "bg-background text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground"
-          }`}
+            }`}
         >
           <span className="flex items-center justify-center gap-2">
             <FileText className="h-4 w-4" />
@@ -101,49 +103,68 @@ export function ResultsView({ data }: ResultsViewProps) {
             data.contact.phone ||
             data.contact.location ||
             data.contact.github ||
-            data.contact.linkedin) && (
-            <Card className="glass border-0">
-              <CardHeader>
-                <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  Contact
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  {data.contact.email && (
-                    <ContactItem
-                      icon={<Mail className="h-4 w-4" />}
-                      value={data.contact.email}
-                    />
-                  )}
-                  {data.contact.phone && (
-                    <ContactItem
-                      icon={<Phone className="h-4 w-4" />}
-                      value={data.contact.phone}
-                    />
-                  )}
-                  {data.contact.location && (
-                    <ContactItem
-                      icon={<MapPin className="h-4 w-4" />}
-                      value={data.contact.location}
-                    />
-                  )}
-                  {data.contact.github && (
-                    <ContactItem
-                      icon={<ExternalLink className="h-4 w-4" />}
-                      value={data.contact.github}
-                    />
-                  )}
-                  {data.contact.linkedin && (
-                    <ContactItem
-                      icon={<ExternalLink className="h-4 w-4" />}
-                      value={data.contact.linkedin}
-                    />
-                  )}
-                </div>
-              </CardContent>
-            </Card>
-          )}
+            data.contact.linkedin ||
+            data.contact.portfolio ||
+            data.contact.other_contacts.length > 0) && (
+              <Card className="glass border-0">
+                <CardHeader>
+                  <CardTitle className="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    Contact
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    {data.contact.email && (
+                      <ContactItem
+                        icon={<Mail className="h-4 w-4" />}
+                        value={data.contact.email}
+                      />
+                    )}
+                    {data.contact.phone && (
+                      <ContactItem
+                        icon={<Phone className="h-4 w-4" />}
+                        value={data.contact.phone}
+                      />
+                    )}
+                    {data.contact.location && (
+                      <ContactItem
+                        icon={<MapPin className="h-4 w-4" />}
+                        value={data.contact.location}
+                      />
+                    )}
+                    {data.contact.github && (
+                      <ContactItem
+                        icon={<ExternalLink className="h-4 w-4" />}
+                        label="GitHub"
+                        value={data.contact.github}
+                      />
+                    )}
+                    {data.contact.linkedin && (
+                      <ContactItem
+                        icon={<ExternalLink className="h-4 w-4" />}
+                        label="LinkedIn"
+                        value={data.contact.linkedin}
+                      />
+                    )}
+                    {data.contact.portfolio && (
+                      <ContactItem
+                        icon={<ExternalLink className="h-4 w-4" />}
+                        label="Portfolio"
+                        value={data.contact.portfolio}
+                      />
+                    )}
+                    {data.contact.other_contacts.map((contact, i) => (
+                      <ContactItem
+                        key={i}
+                        icon={<ExternalLink className="h-4 w-4" />}
+                        label={contact.type}
+                        value={contact.value}
+                      />
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            )}
 
           {/* Professional Summary */}
           {data.professional_summary && (
@@ -209,15 +230,49 @@ export function ResultsView({ data }: ResultsViewProps) {
                             : exp.end_date || "?"}
                         </p>
                       )}
-                      {exp.responsibilities.length > 0 && (
-                        <ul className="mt-2 space-y-1 text-sm text-foreground/80">
-                          {exp.responsibilities.map((r, j) => (
-                            <li key={j} className="flex gap-2">
-                              <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-purple/60" />
-                              {r}
-                            </li>
+                      {exp.duration && (
+                        <p className="text-xs text-muted-foreground">
+                          Duration: {exp.duration}
+                        </p>
+                      )}
+                      {exp.technologies_used.length > 0 && (
+                        <div className="flex flex-wrap gap-1.5">
+                          {exp.technologies_used.map((tech, j) => (
+                            <Badge
+                              key={j}
+                              variant="outline"
+                              className="text-xs border-accent-blue/30 text-accent-blue"
+                            >
+                              {tech}
+                            </Badge>
                           ))}
-                        </ul>
+                        </div>
+                      )}
+                      {exp.responsibilities.length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground mt-2">Responsibilities</p>
+                          <ul className="mt-1 space-y-1 text-sm text-foreground/80">
+                            {exp.responsibilities.map((r, j) => (
+                              <li key={j} className="flex gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-purple/60" />
+                                {r}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {exp.achievements.length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground mt-2">Achievements</p>
+                          <ul className="mt-1 space-y-1 text-sm text-foreground/80">
+                            {exp.achievements.map((a, j) => (
+                              <li key={j} className="flex gap-2">
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-accent-teal/60" />
+                                {a}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
                       )}
                     </div>
                   </div>
@@ -262,6 +317,40 @@ export function ResultsView({ data }: ResultsViewProps) {
                             : edu.end_date || "?"}
                         </p>
                       )}
+                      {edu.gpa && (
+                        <p className="text-xs text-muted-foreground">
+                          GPA: {edu.gpa}
+                        </p>
+                      )}
+                      {edu.honors.length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground">Honors & Awards</p>
+                          <ul className="mt-1 space-y-1 text-sm text-foreground/80">
+                            {edu.honors.map((h, j) => (
+                              <li key={j} className="flex gap-2">
+                                <span className="text-accent-purple">★</span>
+                                {h}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+                      {edu.relevant_coursework.length > 0 && (
+                        <div>
+                          <p className="text-xs font-medium text-muted-foreground">Relevant Coursework</p>
+                          <div className="mt-1 flex flex-wrap gap-1">
+                            {edu.relevant_coursework.map((course, j) => (
+                              <Badge
+                                key={j}
+                                variant="outline"
+                                className="text-xs border-accent-purple/30 text-accent-purple"
+                              >
+                                {course}
+                              </Badge>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
@@ -293,6 +382,27 @@ export function ResultsView({ data }: ResultsViewProps) {
                           </Badge>
                         )}
                       </div>
+                      {proj.date && (
+                        <p className="text-xs text-muted-foreground">
+                          {proj.date}
+                        </p>
+                      )}
+                      {proj.role && (
+                        <p className="text-xs text-accent-blue">
+                          Role: {proj.role}
+                        </p>
+                      )}
+                      {proj.url && (
+                        <a
+                          href={proj.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs text-accent-blue hover:underline"
+                        >
+                          <ExternalLink className="h-3 w-3" />
+                          View Project
+                        </a>
+                      )}
                       {proj.technologies.length > 0 && (
                         <div className="flex flex-wrap gap-1.5">
                           {proj.technologies.map((tech, j) => (
@@ -328,53 +438,69 @@ export function ResultsView({ data }: ResultsViewProps) {
             data.skills.web_development.length > 0 ||
             data.skills.databases_and_tools.length > 0 ||
             data.skills.ai_ml.length > 0 ||
-            data.skills.core_cs.length > 0) && (
-            <Card className="glass border-0">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
-                  <Code className="h-4 w-4" />
-                  Skills
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {data.skills.programming_languages.length > 0 && (
-                  <SkillGroup
-                    label="Programming Languages"
-                    items={data.skills.programming_languages}
-                    color="accent-purple"
-                  />
-                )}
-                {data.skills.web_development.length > 0 && (
-                  <SkillGroup
-                    label="Web Development"
-                    items={data.skills.web_development}
-                    color="accent-blue"
-                  />
-                )}
-                {data.skills.databases_and_tools.length > 0 && (
-                  <SkillGroup
-                    label="Databases & Tools"
-                    items={data.skills.databases_and_tools}
-                    color="accent-teal"
-                  />
-                )}
-                {data.skills.ai_ml.length > 0 && (
-                  <SkillGroup
-                    label="AI / ML"
-                    items={data.skills.ai_ml}
-                    color="accent-purple"
-                  />
-                )}
-                {data.skills.core_cs.length > 0 && (
-                  <SkillGroup
-                    label="Core CS"
-                    items={data.skills.core_cs}
-                    color="accent-blue"
-                  />
-                )}
-              </CardContent>
-            </Card>
-          )}
+            data.skills.core_cs.length > 0 ||
+            data.skills.soft_skills.length > 0 ||
+            data.skills.certifications.length > 0) && (
+              <Card className="glass border-0">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                    <Code className="h-4 w-4" />
+                    Skills
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  {data.skills.programming_languages.length > 0 && (
+                    <SkillGroup
+                      label="Programming Languages"
+                      items={data.skills.programming_languages}
+                      color="accent-purple"
+                    />
+                  )}
+                  {data.skills.web_development.length > 0 && (
+                    <SkillGroup
+                      label="Web Development"
+                      items={data.skills.web_development}
+                      color="accent-blue"
+                    />
+                  )}
+                  {data.skills.databases_and_tools.length > 0 && (
+                    <SkillGroup
+                      label="Databases & Tools"
+                      items={data.skills.databases_and_tools}
+                      color="accent-teal"
+                    />
+                  )}
+                  {data.skills.ai_ml.length > 0 && (
+                    <SkillGroup
+                      label="AI / ML"
+                      items={data.skills.ai_ml}
+                      color="accent-purple"
+                    />
+                  )}
+                  {data.skills.core_cs.length > 0 && (
+                    <SkillGroup
+                      label="Core CS"
+                      items={data.skills.core_cs}
+                      color="accent-blue"
+                    />
+                  )}
+                  {data.skills.soft_skills.length > 0 && (
+                    <SkillGroup
+                      label="Soft Skills"
+                      items={data.skills.soft_skills}
+                      color="accent-teal"
+                    />
+                  )}
+                  {data.skills.certifications.length > 0 && (
+                    <SkillGroup
+                      label="Certifications"
+                      items={data.skills.certifications}
+                      color="accent-purple"
+                    />
+                  )}
+                </CardContent>
+              </Card>
+            )}
 
           {/* Languages */}
           {data.languages.length > 0 && (
@@ -403,6 +529,83 @@ export function ResultsView({ data }: ResultsViewProps) {
                     </div>
                   ))}
                 </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Certifications */}
+          {data.certifications.length > 0 && (
+            <Card className="glass border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Award className="h-4 w-4" />
+                  Certifications
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  {data.certifications.map((cert, i) => (
+                    <li key={i} className="flex gap-2 text-foreground/80">
+                      <span className="text-accent-teal">✓</span>
+                      {cert}
+                    </li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Publications */}
+          {data.publications.length > 0 && (
+            <Card className="glass border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Newspaper className="h-4 w-4" />
+                  Publications
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  {data.publications.map((pub, i) => (
+                    <li key={i} className="text-foreground/80">• {pub}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Volunteer Work */}
+          {data.volunteer_work.length > 0 && (
+            <Card className="glass border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Heart className="h-4 w-4" />
+                  Volunteer Work
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ul className="space-y-2 text-sm">
+                  {data.volunteer_work.map((vol, i) => (
+                    <li key={i} className="text-foreground/80">• {vol}</li>
+                  ))}
+                </ul>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* Additional Info */}
+          {data.additional_info && (
+            <Card className="glass border-0">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+                  <Info className="h-4 w-4" />
+                  Additional Information
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-sm leading-relaxed text-foreground/90">
+                  {data.additional_info}
+                </p>
               </CardContent>
             </Card>
           )}
@@ -459,14 +662,19 @@ export function ResultsView({ data }: ResultsViewProps) {
 function ContactItem({
   icon,
   value,
+  label,
 }: {
   icon: React.ReactNode;
   value: string;
+  label?: string;
 }) {
   return (
     <div className="flex items-center gap-2.5 text-sm text-foreground/80">
       <span className="text-muted-foreground">{icon}</span>
-      <span className="truncate">{value}</span>
+      <div className="flex flex-col min-w-0">
+        {label && <span className="text-xs text-muted-foreground">{label}</span>}
+        <span className="truncate">{value}</span>
+      </div>
     </div>
   );
 }

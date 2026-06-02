@@ -29,12 +29,8 @@ TEMPERATURE = float(os.environ.get("TEMPERATURE", "0.0"))
 NUM_CTX = int(os.environ.get("NUM_CTX", "8192"))
 
 cv_parser = CVParserBot(
-    system_message=SYSTEM_MESSAGE,
-    model=MODEL_NAME,
-    max_threads=MAX_TREADS,
     temperature=TEMPERATURE,
     num_ctx=NUM_CTX,
-
 )
 
 

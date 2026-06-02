@@ -24,7 +24,6 @@ services:
       dockerfile: Dockerfile
     ports:
       - "${BACKEND_PORT:-8000}:8000"
-      - ""
     depends_on:
       ollama:
         condition: service_healthy
