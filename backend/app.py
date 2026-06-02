@@ -24,14 +24,17 @@ SYSTEM_MESSAGE = (
 )
 
 MODEL_NAME = os.environ.get("OLLAMA_MODEL", "llama3.2:latest")
-MODEL_NUM_CTX = int(os.environ.get("NUM_CTX", "8192"))
-MODEL_TEMPERATURE = float(os.environ.get("TEMPERATURE", "0.0"))
+MAX_TREADS = int(os.environ.get("MAX_THREADS", "16"))
+TEMPERATURE = float(os.environ.get("TEMPERATURE", "0.0"))
+NUM_CTX = int(os.environ.get("NUM_CTX", "8192"))
 
 cv_parser = CVParserBot(
     system_message=SYSTEM_MESSAGE,
     model=MODEL_NAME,
-    temperature=MODEL_TEMPERATURE,
-    num_ctx=MODEL_NUM_CTX,
+    max_threads=MAX_TREADS,
+    temperature=TEMPERATURE,
+    num_ctx=NUM_CTX,
+
 )
 
 

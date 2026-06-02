@@ -1,35 +1,22 @@
+name: cv-llm-extractor
+
 services:
   ollama:
-    image: ollama/ollama:latest
-    container_name: cv-parser-ollama
+    build:
+      context: ./ollama
+      dockerfile: Dockerfile
     ports:
-      - "11435:11434"
-    volumes:
-      - ~/.ollama:/root/.ollama
-    restart: unless-stopped
-
-  ollama-puller:
-    image: curlimages/curl:latest
-    container_name: cv-parser-ollama-puller
-    depends_on:
-      - ollama
+      - "11434:11434"
     environment:
-      - OLLAMA_MODEL=${OLLAMA_MODEL:-mistral:latest}
-    entrypoint: >
-      sh -c "
-      echo 'Waiting for Ollama to start...';
-      until curl -s http://ollama:11434/api/tags > /dev/null; do
-        sleep 2;
-      done;
-      echo 'Checking if model $OLLAMA_MODEL is loaded...';
-      if curl -s http://ollama:11434/api/tags | grep -q \"$OLLAMA_MODEL\"; then
-        echo 'Model $OLLAMA_MODEL already exists!';
-      else
-        echo 'Model $OLLAMA_MODEL not found. Pulling...';
-        curl -s -X POST http://ollama:11434/api/pull -d \"{\\\"name\\\": \\\"$OLLAMA_MODEL\\\"}\" | grep -v '\"status\":\"downloading\"';
-        echo 'Model pulled successfully!';
-      fi
-      "
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-mistral-latest}
+    volumes:
+      - ollama_data:/root/.ollama
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:11434/api/tags"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
 
   backend:
     build:
@@ -37,12 +24,15 @@ services:
       dockerfile: Dockerfile
     ports:
       - "${BACKEND_PORT:-8000}:8000"
+      - ""
     depends_on:
-      - ollama-puller
+      ollama:
+        condition: service_healthy
     env_file:
       - .env
     environment:
-      - OLLAMA_HOST=http://ollama:11434
+      - OLLAMA_HOST=${OLLAMA_HOST:-http://ollama:11434}
+      - OLLAMA_MODEL=${OLLAMA_MODEL:-mistral-latest}
     restart: unless-stopped
 
   frontend:
@@ -56,3 +46,12 @@ services:
     depends_on:
       - backend
     restart: unless-stopped
+
+
+volumes:
+  ollama_data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /goinfre/adiri/ollama_data

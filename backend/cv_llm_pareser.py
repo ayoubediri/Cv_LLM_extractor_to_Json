@@ -4,6 +4,7 @@ from langchain_ollama import ChatOllama
 from langchain_core.output_parsers import PydanticOutputParser
 from langchain_core.prompts import PromptTemplate
 import fitz
+import json
 
 
 class ContactInfo(BaseModel):
@@ -187,14 +188,12 @@ class CVStructure(BaseModel):
     )
 
 
-import json
 
 class CVParserBot:
     def __init__(self,
                 system_message: str = "You are a helpful assistant that extracts structured information from CVs.",
                 **kwargs):
         ollama_host = os.environ.get("OLLAMA_HOST", "http://localhost:11434")
-        # Enable native JSON mode in Ollama
         self.model = ChatOllama(base_url=ollama_host, format="json", **kwargs)
         self.system_message = system_message
         self.prompt = PromptTemplate.from_template(

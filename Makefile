@@ -1,3 +1,8 @@
+
+
+# # get all Docker images for that project
+# IMGS= 
+
 .PHONY: build up down logs clean restart
 
 # Build all Docker images
@@ -22,8 +27,8 @@ restart:
 	docker compose up -d
 
 # Clean up containers, images, and volumes
-clean:
-	docker compose down --rmi all --volumes --remove-orphans
+# clean:
+# 	docker compose down --rmi 
 
 # Build and start
 run: build up
